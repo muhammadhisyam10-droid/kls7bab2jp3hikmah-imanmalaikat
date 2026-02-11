@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iman Kepada Malaikat - SMP Manbaul Ulum</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Neutrals & Islamic Blue/Gold -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Energetic welcome to wake up students.
+         2. Concept Explorer: Interactive cards comparing Angels/Humans/Jin to clarify definitions.
+         3. The 10 Guardians: A grid layout where students click angels to see duties and "Santri Habits" (Actionable advice).
+         4. CCTV Simulation: An interactive "Behavior Triage" section. Students pick an action, app tells them which angel records it (Raqib/Atid focus).
+         5. Wisdom Dashboard: Chart.js visualization of the 'Benefits of Faith' to visualize abstract concepts like Muraqabah.
+         6. Mini-Game Arena: A custom-built JS quiz (simulating the Wordwall experience) to test knowledge actively.
+         7. Assessment/Reflect: Summary and links to the LKPD concept.
+    -->
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #FFFBEB; /* Warm neutral background */
+            color: #1F2937;
+        }
+        .arabic-text {
+            font-family: 'Amiri', serif;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFBEB; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D97706; 
+            border-radius: 4px;
+        }
+        .angel-card.active {
+            border: 2px solid #D97706;
+            background-color: #FEF3C7;
+        }
+        .tab-btn.active {
+            border-bottom: 3px solid #D97706;
+            color: #92400E;
+            font-weight: 700;
+        }
+    </style>
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-amber-50 min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="bg-blue-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-mosque text-amber-400 text-xl"></i>
+                <h1 class="font-bold text-lg md:text-xl tracking-wide">PAI KELAS 7 <span class="text-amber-400">| MANBAUL ULUM</span></h1>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm font-medium">
+                <button onclick="scrollToSection('concept')" class="hover:text-amber-400 transition">Konsep</button>
+                <button onclick="scrollToSection('angels')" class="hover:text-amber-400 transition">10 Malaikat</button>
+                <button onclick="scrollToSection('behavior')" class="hover:text-amber-400 transition">Perilaku</button>
+                <button onclick="scrollToSection('game')" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-1 rounded-full transition shadow-md animate-pulse">Main Game!</button>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden text-amber-400" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden bg-blue-800 md:hidden p-4 flex flex-col gap-3">
+            <button onclick="scrollToSection('concept')" class="text-left text-white">Konsep</button>
+            <button onclick="scrollToSection('angels')" class="text-left text-white">10 Malaikat</button>
+            <button onclick="scrollToSection('behavior')" class="text-left text-white">Perilaku</button>
+            <button onclick="scrollToSection('game')" class="text-left text-amber-400 font-bold">Game Kuis</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="container mx-auto px-4 py-12 text-center md:text-left flex flex-col md:flex-row items-center gap-8">
+        <div class="md:w-1/2 space-y-4">
+            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Bab 2: Rukun Iman Kedua</span>
+            <h2 class="text-4xl md:text-5xl font-bold text-blue-900 leading-tight">
+                Malaikat Selalu <br><span class="text-amber-600">Bersamaku</span>
+            </h2>
+            <p class="text-gray-600 text-lg leading-relaxed">
+                Assalamu'alaikum Santri Hebat! <br>
+                Pernahkah kalian merasa sendirian? Sebenarnya, kita tidak pernah benar-benar sendiri. Ada "CCTV Ghaib" yang setia mencatat setiap langkah kita. Mari kita kenali mereka agar hidup lebih tenang dan berkah.
+            </p>
+            <div class="flex gap-4 justify-center md:justify-start pt-4">
+                <button onclick="scrollToSection('angels')" class="bg-blue-900 text-white px-6 py-3 rounded-lg shadow-lg hover:bg-blue-800 transition transform hover:scale-105">
+                    Kenalan Yuk! <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                <button onclick="scrollToSection('game')" class="bg-amber-500 text-white px-6 py-3 rounded-lg shadow-lg hover:bg-amber-600 transition transform hover:scale-105">
+                    Uji Nyali (Kuis) <i class="fas fa-gamepad ml-2"></i>
+                </button>
+            </div>
+        </div>
+        <div class="md:w-1/2 flex justify-center">
+            <!-- Visualization & Content Choices: Use a conceptual diagram composed of icons instead of an image to represent the 'Unseen World' -->
+            <div class="relative w-72 h-72 md:w-96 md:h-96 bg-blue-100 rounded-full flex items-center justify-center animate-pulse-slow">
+                <div class="absolute inset-0 border-4 border-amber-200 rounded-full animate-spin-slow" style="border-style: dashed;"></div>
+                <div class="text-center z-10 p-6">
+                    <i class="fas fa-dove text-6xl text-blue-600 mb-4"></i>
+                    <p class="font-bold text-blue-800 text-xl">Makhluk Cahaya</p>
+                    <p class="text-sm text-blue-600">Selalu Taat, Tidak Angkuh</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-4 py-8 space-y-16">
+
+        <!-- Section 1: Concept Explorer (Interactive Definition) -->
+        <section id="concept" class="bg-white rounded-2xl shadow-xl p-6 md:p-10 border-l-8 border-blue-900">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-blue-900 mb-2">Apa Itu Iman Kepada Malaikat?</h3>
+                <p class="text-gray-600">Mari kita pahami perbedaannya dengan makhluk lain. Klik kartu di bawah ini untuk melihat detailnya.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div onclick="toggleCard(this)" class="cursor-pointer group relative h-48 perspective">
+                    <div class="absolute inset-0 bg-blue-50 rounded-xl shadow-md p-6 flex flex-col items-center justify-center border-2 border-transparent group-hover:border-blue-300 transition-all text-center">
+                        <i class="fas fa-user text-4xl text-blue-400 mb-3"></i>
+                        <h4 class="font-bold text-lg text-blue-900">MANUSIA</h4>
+                        <p class="text-xs text-gray-500 mt-2">(Klik untuk balik)</p>
+                    </div>
+                    <div class="hidden details absolute inset-0 bg-blue-600 rounded-xl shadow-md p-6 flex-col items-center justify-center text-white text-center">
+                        <p class="text-sm">Diciptakan dari tanah. Memiliki nafsu. Ada yang taat, ada yang ingkar.</p>
+                    </div>
+                </div>
+                
+                <!-- Card 2 -->
+                <div onclick="toggleCard(this)" class="cursor-pointer group relative h-48 perspective">
+                    <div class="absolute inset-0 bg-amber-50 rounded-xl shadow-md p-6 flex flex-col items-center justify-center border-2 border-transparent group-hover:border-amber-300 transition-all text-center">
+                        <i class="fas fa-feather-alt text-4xl text-amber-500 mb-3"></i>
+                        <h4 class="font-bold text-lg text-amber-800">MALAIKAT</h4>
+                        <p class="text-xs text-gray-500 mt-2">(Klik untuk balik)</p>
+                    </div>
+                    <div class="hidden details absolute inset-0 bg-amber-500 rounded-xl shadow-md p-6 flex-col items-center justify-center text-white text-center">
+                        <p class="text-sm">Diciptakan dari <strong>NUR (Cahaya)</strong>. Tidak punya nafsu. Selalu taat kepada Allah.</p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div onclick="toggleCard(this)" class="cursor-pointer group relative h-48 perspective">
+                    <div class="absolute inset-0 bg-gray-50 rounded-xl shadow-md p-6 flex flex-col items-center justify-center border-2 border-transparent group-hover:border-gray-300 transition-all text-center">
+                        <i class="fas fa-fire text-4xl text-red-400 mb-3"></i>
+                        <h4 class="font-bold text-lg text-gray-800">JIN / IBLIS</h4>
+                        <p class="text-xs text-gray-500 mt-2">(Klik untuk balik)</p>
+                    </div>
+                    <div class="hidden details absolute inset-0 bg-gray-700 rounded-xl shadow-md p-6 flex-col items-center justify-center text-white text-center">
+                        <p class="text-sm">Diciptakan dari api. Memiliki nafsu. Ada yang mukmin, ada yang kafir.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The 10 Angels (Interactive Grid) -->
+        <section id="angels" class="space-y-6">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="text-amber-600 font-bold uppercase tracking-widest text-sm">Tim Khusus Allah</span>
+                <h3 class="text-3xl font-bold text-blue-900 mt-2">10 Malaikat & Tugasnya</h3>
+                <p class="text-gray-600 mt-2">Klik nama malaikat untuk melihat tugas dan cara kita meneladaninya dalam kehidupan di pondok/sekolah.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Sidebar List -->
+                <div class="md:w-1/3 grid grid-cols-2 md:grid-cols-1 gap-2 max-h-96 overflow-y-auto pr-2">
+                    <button onclick="showAngel(0)" class="angel-btn active w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="0">
+                        <span>1. Jibril</span> <i class="fas fa-book-open text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(1)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="1">
+                        <span>2. Mikail</span> <i class="fas fa-cloud-rain text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(2)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="2">
+                        <span>3. Israfil</span> <i class="fas fa-bullhorn text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(3)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="3">
+                        <span>4. Izrail</span> <i class="fas fa-hourglass-end text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(4)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="4">
+                        <span>5. Munkar</span> <i class="fas fa-question text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(5)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="5">
+                        <span>6. Nakir</span> <i class="fas fa-question text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(6)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="6">
+                        <span>7. Raqib</span> <i class="fas fa-video text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(7)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="7">
+                        <span>8. Atid</span> <i class="fas fa-video-slash text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(8)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="8">
+                        <span>9. Malik</span> <i class="fas fa-dungeon text-gray-300"></i>
+                    </button>
+                    <button onclick="showAngel(9)" class="angel-btn w-full text-left px-4 py-3 rounded-lg bg-white shadow-sm hover:bg-amber-50 transition border-l-4 border-transparent focus:outline-none flex justify-between items-center" data-id="9">
+                        <span>10. Ridwan</span> <i class="fas fa-door-open text-gray-300"></i>
+                    </button>
+                </div>
+
+                <!-- Detail Display -->
+                <div class="md:w-2/3 bg-white rounded-2xl shadow-lg p-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-amber-100 rounded-full opacity-50"></div>
+                    
+                    <div id="angel-content">
+                        <!-- Content injected via JS -->
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-3xl">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-blue-900">Malaikat Jibril</h4>
+                                <p class="text-amber-600 font-semibold">Sang Penyampai Wahyu</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-blue-500">
+                                <h5 class="font-bold text-gray-700 text-sm uppercase">Tugas Utama</h5>
+                                <p class="text-gray-600">Menyampaikan wahyu dari Allah SWT kepada para Rasul.</p>
+                            </div>
+                            <div class="bg-amber-50 p-4 rounded-lg border-l-4 border-amber-500">
+                                <h5 class="font-bold text-gray-700 text-sm uppercase">Sikap Santri (Hikmah)</h5>
+                                <p class="text-gray-800">Semangat menuntut ilmu karena ilmu berasal dari wahyu. Selalu membaca Al-Qur'an.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Hikmah Dashboard (Visualization) -->
+        <section id="behavior" class="bg-white rounded-2xl shadow-xl p-6 md:p-10">
+            <div class="flex flex-col md:flex-row gap-8 items-center">
+                <div class="md:w-1/2">
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Analisis Hikmah</span>
+                    <h3 class="text-3xl font-bold text-blue-900 mt-3 mb-4">Dampak Iman Pada Diri Kita</h3>
+                    <p class="text-gray-600 mb-6">
+                        Beriman kepada malaikat bukan hanya hafal nama, tapi mengubah perilaku. Grafik ini menunjukkan hasil yang diharapkan dari santri yang benar-benar beriman.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span><strong>Muraqabah:</strong> Merasa selalu diawasi (Disiplin).</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span><strong>Optimisme:</strong> Semangat karena ada malaikat yang mendoakan.</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span><strong>Kejujuran:</strong> Takut pada catatan Malaikat Atid.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="md:w-1/2 w-full flex justify-center">
+                    <div class="chart-container">
+                        <canvas id="hikmahChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Daily Behavior Simulator (Interaction) -->
+        <section class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-3xl shadow-2xl p-8 text-white">
+            <div class="text-center mb-8">
+                <h3 class="text-2xl md:text-3xl font-bold">Simulasi "CCTV" Malaikat</h3>
+                <p class="text-blue-200 mt-2">Pilih tindakan di bawah ini. Siapa yang akan mencatat?</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-white/10 backdrop-blur-md p-6 rounded-xl border border-white/20">
+                    <h4 class="font-bold text-lg mb-4 text-center">Situasi: Menemukan Uang di Kantin</h4>
+                    <div class="flex flex-col gap-3">
+                        <button onclick="recordAction('good')" class="bg-green-500 hover:bg-green-600 text-white py-3 px-4 rounded-lg font-semibold transition flex justify-between items-center group">
+                            <span>Serahkan ke Guru Piket</span>
+                            <i class="fas fa-hand-holding-heart group-hover:scale-110 transition"></i>
+                        </button>
+                        <button onclick="recordAction('bad')" class="bg-red-500 hover:bg-red-600 text-white py-3 px-4 rounded-lg font-semibold transition flex justify-between items-center group">
+                            <span>Ambil untuk Jajan</span>
+                            <i class="fas fa-cookie-bite group-hover:scale-110 transition"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="bg-white text-gray-800 p-6 rounded-xl flex flex-col items-center justify-center text-center min-h-[200px]">
+                    <i class="fas fa-balance-scale text-5xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500">Pilih tindakan di sebelah kiri untuk melihat reaksi Malaikat.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: The Game (Quiz) -->
+        <section id="game" class="py-10">
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-amber-400">
+                <div class="bg-amber-400 p-6 text-center">
+                    <h2 class="text-3xl font-black text-white drop-shadow-md"><i class="fas fa-gamepad mr-2"></i> GAME KUIS SERU</h2>
+                    <p class="text-amber-100 font-bold">Uji Pemahamanmu & Lawan Rasa Kantuk!</p>
+                </div>
+                
+                <div id="quiz-container" class="p-8">
+                    <!-- Start Screen -->
+                    <div id="start-screen" class="text-center py-10">
+                        <div class="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
+                            <i class="fas fa-play text-4xl text-amber-500 pl-1"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Siap Bermain?</h3>
+                        <p class="text-gray-600 mb-6">Jawab 10 pertanyaan dengan cepat dan tepat!</p>
+                        <button onclick="startQuiz()" class="bg-blue-600 text-white px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:bg-blue-700 transition transform hover:scale-105">
+                            Mulai Sekarang!
+                        </button>
+                    </div>
+
+                    <!-- Question Screen -->
+                    <div id="question-screen" class="hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-sm font-bold text-gray-400">Soal <span id="current-q">1</span>/10</span>
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold" id="score-display">Skor: 0</span>
+                        </div>
+                        <h4 id="question-text" class="text-xl font-bold text-gray-800 mb-6 leading-relaxed">
+                            Loading question...
+                        </h4>
+                        <div id="options-container" class="space-y-3">
+                            <!-- Options injected here -->
+                        </div>
+                        <div id="feedback-msg" class="mt-4 hidden p-3 rounded-lg text-center font-bold"></div>
+                        <button id="next-btn" onclick="nextQuestion()" class="hidden mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">
+                            Lanjut <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- Result Screen -->
+                    <div id="result-screen" class="hidden text-center py-10">
+                        <i class="fas fa-trophy text-6xl text-yellow-400 mb-4 animate-pulse"></i>
+                        <h3 class="text-3xl font-bold text-gray-800 mb-2">Permainan Selesai!</h3>
+                        <p class="text-gray-600 mb-6">Skor Akhir Kamu:</p>
+                        <div class="text-5xl font-black text-blue-900 mb-8" id="final-score">0</div>
+                        <div class="flex gap-4 justify-center">
+                            <button onclick="location.reload()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-bold hover:bg-gray-300 transition">
+                                Main Lagi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Assessment Link -->
+        <section class="text-center py-8">
+            <div class="bg-blue-50 rounded-xl p-8 max-w-2xl mx-auto border border-blue-100">
+                <i class="fas fa-file-alt text-3xl text-blue-500 mb-3"></i>
+                <h3 class="text-xl font-bold text-blue-900">Tugas LKPD</h3>
+                <p class="text-gray-600 mb-4">Sudah paham materinya? Silakan kerjakan LKPD yang dibagikan Pak Guru.</p>
+                <div class="text-sm text-gray-500 italic">"Malaikat tidak pernah lelah mencatat, jangan lelah berbuat baik."</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-blue-900 text-white py-8 text-center mt-auto">
+        <div class="container mx-auto px-4">
+            <p class="font-bold">Modul Ajar PAI & Budi Pekerti</p>
+            <p class="text-blue-300 text-sm mt-1">Kelas 7 SMP Manbaul Ulum</p>
+            <p class="text-blue-400 text-xs mt-4 opacity-50">&copy; 2024 Dibuat untuk Pembelajaran Interaktif</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA STORAGE ---
+        
+        // 1. Angels Data
+        const angelsData = [
+            { 
+                name: "Jibril", 
+                title: "Sang Penyampai Wahyu", 
+                icon: "fa-book-open", 
+                duty: "Menyampaikan wahyu dari Allah SWT kepada para Rasul.", 
+                habit: "Semangat menuntut ilmu & membaca Al-Qur'an.", 
+                color: "blue" 
+            },
+            { 
+                name: "Mikail", 
+                title: "Pembagi Rezeki", 
+                icon: "fa-cloud-rain", 
+                duty: "Membagi rezeki (hujan, tanaman) kepada makhluk.", 
+                habit: "Bekerja keras, tidak malas, dan gemar bersedekah.", 
+                color: "green" 
+            },
+            { 
+                name: "Israfil", 
+                title: "Peniup Sangkakala", 
+                icon: "fa-bullhorn", 
+                duty: "Meniup sangkakala tanda kiamat dan kebangkitan.", 
+                habit: "Selalu waspada dan tidak menunda taubat.", 
+                color: "red" 
+            },
+            { 
+                name: "Izrail", 
+                title: "Pencabut Nyawa", 
+                icon: "fa-hourglass-end", 
+                duty: "Mencabut nyawa semua makhluk hidup.", 
+                habit: "Mempersiapkan bekal amal shaleh setiap saat.", 
+                color: "gray" 
+            },
+            { 
+                name: "Munkar", 
+                title: "Penanya Kubur 1", 
+                icon: "fa-question", 
+                duty: "Bertanya kepada mayit di alam kubur.", 
+                habit: "Memperkuat akidah dan rajin shalat.", 
+                color: "purple" 
+            },
+            { 
+                name: "Nakir", 
+                title: "Penanya Kubur 2", 
+                icon: "fa-question", 
+                duty: "Bertanya kepada mayit di alam kubur.", 
+                habit: "Menjaga lisan dan perbuatan agar selamat di kubur.", 
+                color: "purple" 
+            },
+            { 
+                name: "Raqib", 
+                title: "Pencatat Amal Baik", 
+                icon: "fa-video", 
+                duty: "Mencatat semua amal kebaikan manusia.", 
+                habit: "Berlomba-lomba dalam kebaikan (Fastabiqul Khairat).", 
+                color: "green" 
+            },
+            { 
+                name: "Atid", 
+                title: "Pencatat Amal Buruk", 
+                icon: "fa-video-slash", 
+                duty: "Mencatat semua amal keburukan manusia.", 
+                habit: "Jujur, menjauhi maksiat, segera istighfar jika salah.", 
+                color: "red" 
+            },
+            { 
+                name: "Malik", 
+                title: "Penjaga Neraka", 
+                icon: "fa-dungeon", 
+                duty: "Menjaga pintu neraka dengan tegas.", 
+                habit: "Takut berbuat dosa dan melanggar aturan Allah.", 
+                color: "orange" 
+            },
+            { 
+                name: "Ridwan", 
+                title: "Penjaga Surga", 
+                icon: "fa-door-open", 
+                duty: "Menjaga pintu surga dengan ramah.", 
+                habit: "Berakhlak mulia, sopan santun, dan murah senyum.", 
+                color: "teal" 
+            }
+        ];
+
+        // 2. Quiz Data (From User's Source)
+        const quizQuestions = [
+            {
+                q: "Seorang santri tetap shalat tahajud meski tidak ada ustadz yang melihat. Ini iman kepada...",
+                options: ["Rakib & Atid", "Jibril & Mikail", "Munkar & Nakir", "Malik & Ridwan"],
+                ans: 0,
+                hint: "Ingat malaikat pencatat amal."
+            },
+            {
+                q: "Apa hikmah utama meyakini Malaikat Izrail?",
+                options: ["Takut keluar rumah", "Banyak amal shaleh karena ajal tak tentu", "Fokus dunia saja", "Mencari kekayaan"],
+                ans: 1,
+                hint: "Izrail mencabut nyawa."
+            },
+            {
+                q: "Berbagi makanan dengan teman adalah cerminan iman kepada Mikail, karena...",
+                options: ["Takut ditanya kubur", "Ingin dipuji", "Yakin rezeki dari Allah & harus disyukuri", "Mikail mencatat amal"],
+                ans: 2,
+                hint: "Mikail pembagi rezeki."
+            },
+            {
+                q: "Menyerahkan uang temuan ke keamanan adalah bentuk...",
+                options: ["Cari perhatian", "Integritas & kejujuran (Muraqabah)", "Rasa malas", "Kecemasan"],
+                ans: 1,
+                hint: "Sadar selalu diawasi."
+            },
+            {
+                q: "Menuntut ilmu sungguh-sungguh menghormati tugas Malaikat...",
+                options: ["Jibril", "Izrail", "Malik", "Atid"],
+                ans: 0,
+                hint: "Penyampai wahyu/ilmu."
+            },
+            {
+                q: "Sikap rendah hati (tawadhu) meneladani sifat malaikat yaitu...",
+                options: ["Suka orang kaya", "Sombong", "Patuh & tidak sombong", "Takut manusia"],
+                ans: 2,
+                hint: "Sifat dasar malaikat."
+            },
+            {
+                q: "Malaikat yang bertanya 'Man Rabbuka' di alam kubur adalah...",
+                options: ["Malik & Ridwan", "Munkar & Nakir", "Jibril & Mikail", "Rakib & Atid"],
+                ans: 1,
+                hint: "Alam Barzakh."
+            },
+            {
+                q: "Istilah 'Muraqabah' artinya...",
+                options: ["Merasa diawasi Allah", "Merasa paling benar", "Merasa takut hantu", "Merasa pintar"],
+                ans: 0,
+                hint: "Pengawasan melekat."
+            },
+            {
+                q: "Hikmah beriman kepada Malaikat Malik (Penjaga Neraka) adalah...",
+                options: ["Ingin masuk neraka", "Menjauhi larangan Allah", "Berani berbuat jahat", "Membuat benteng besi"],
+                ans: 1,
+                hint: "Menghindari tempat yang dijaga Malik."
+            },
+            {
+                q: "Perilaku sopan santun dan ramah mencerminkan iman kepada...",
+                options: ["Ridwan", "Malik", "Munkar", "Izrail"],
+                ans: 0,
+                hint: "Penjaga tempat yang indah (Surga)."
+            }
+        ];
+
+        // --- INTERACTION LOGIC ---
+
+        // 1. Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // 2. Scroll Navigation
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // 3. Card Flip Logic
+        function toggleCard(card) {
+            const front = card.querySelector('.absolute:not(.details)');
+            const back = card.querySelector('.details');
+            if (back.classList.contains('hidden')) {
+                back.classList.remove('hidden');
+                back.classList.add('flex');
+                front.classList.add('hidden');
+            } else {
+                back.classList.add('hidden');
+                back.classList.remove('flex');
+                front.classList.remove('hidden');
+            }
+        }
+
+        // 4. Angel Viewer Logic
+        function showAngel(index) {
+            // Update buttons style
+            document.querySelectorAll('.angel-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-amber-100', 'border-l-4', 'border-amber-500');
+                btn.classList.add('border-transparent');
+            });
+            const activeBtn = document.querySelector(`.angel-btn[data-id="${index}"]`);
+            activeBtn.classList.add('active', 'bg-amber-100', 'border-amber-500');
+            activeBtn.classList.remove('border-transparent');
+
+            // Update Content
+            const data = angelsData[index];
+            const contentDiv = document.getElementById('angel-content');
+            
+            // Animation reset
+            contentDiv.style.opacity = '0';
+            setTimeout(() => {
+                contentDiv.innerHTML = `
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-16 h-16 bg-${data.color}-100 rounded-full flex items-center justify-center text-${data.color}-600 text-3xl shadow-sm">
+                            <i class="fas ${data.icon}"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-2xl font-bold text-blue-900">Malaikat ${data.name}</h4>
+                            <p class="text-amber-600 font-semibold">${data.title}</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 p-5 rounded-xl border-l-4 border-blue-500 shadow-sm">
+                            <h5 class="font-bold text-gray-700 text-xs uppercase tracking-wider mb-1">Tugas Utama</h5>
+                            <p class="text-gray-700 text-lg leading-relaxed">${data.duty}</p>
+                        </div>
+                        <div class="bg-amber-50 p-5 rounded-xl border-l-4 border-amber-500 shadow-sm">
+                            <h5 class="font-bold text-gray-700 text-xs uppercase tracking-wider mb-1">Contoh Perilaku Santri</h5>
+                            <p class="text-gray-800 font-medium">${data.habit}</p>
+                        </div>
+                    </div>
+                `;
+                contentDiv.style.opacity = '1';
+                contentDiv.style.transition = 'opacity 0.3s ease-in';
+            }, 200);
+        }
+
+        // 5. Simulation Logic
+        function recordAction(type) {
+            const feedback = document.getElementById('feedback-area');
+            if (type === 'good') {
+                feedback.className = "bg-green-100 text-green-900 p-6 rounded-xl flex flex-col items-center justify-center text-center min-h-[200px] border-2 border-green-300 transition-all duration-300 transform scale-105";
+                feedback.innerHTML = `
+                    <div class="w-16 h-16 bg-green-200 rounded-full flex items-center justify-center mb-2">
+                        <i class="fas fa-pen-fancy text-2xl text-green-700"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-1">Dicatat Malaikat Raqib!</h4>
+                    <p class="text-sm">"Barangsiapa mengerjakan kebaikan seberat zarrah pun, niscaya dia akan melihat (balasan)nya."</p>
+                    <div class="mt-3 bg-white px-3 py-1 rounded-full text-xs font-bold shadow">Pahala +1</div>
+                `;
+            } else {
+                feedback.className = "bg-red-100 text-red-900 p-6 rounded-xl flex flex-col items-center justify-center text-center min-h-[200px] border-2 border-red-300 transition-all duration-300 transform scale-105";
+                feedback.innerHTML = `
+                    <div class="w-16 h-16 bg-red-200 rounded-full flex items-center justify-center mb-2">
+                        <i class="fas fa-exclamation-triangle text-2xl text-red-700"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-1">Dicatat Malaikat Atid!</h4>
+                    <p class="text-sm">"Tiada suatu ucapan/perbuatan pun yang tiada di dekatnya malaikat pengawas."</p>
+                    <button class="mt-3 bg-red-600 text-white px-4 py-1 rounded-full text-xs font-bold shadow hover:bg-red-700" onclick="alert('Alhamdulillah, Astaghfirullah! Dosa dihapus dengan taubat.')">Klik untuk Istighfar</button>
+                `;
+            }
+        }
+
+        // 6. Game Logic
+        let currentQIndex = 0;
+        let score = 0;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            score = 0;
+            currentQIndex = 0;
+            updateScore();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = quizQuestions[currentQIndex];
+            document.getElementById('current-q').innerText = currentQIndex + 1;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-lg bg-gray-100 hover:bg-blue-50 border-2 border-transparent hover:border-blue-300 transition font-medium text-gray-700";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optsContainer.appendChild(btn);
+            });
+
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-msg').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            // Disable all buttons
+            const buttons = document.getElementById('options-container').children;
+            for(let btn of buttons) btn.disabled = true;
+
+            const q = quizQuestions[currentQIndex];
+            const feedbackMsg = document.getElementById('feedback-msg');
+            feedbackMsg.classList.remove('hidden');
+
+            if (selectedIndex === q.ans) {
+                btnElement.classList.add('bg-green-500', 'text-white', 'border-green-600');
+                btnElement.classList.remove('bg-gray-100', 'text-gray-700');
+                feedbackMsg.innerText = "Benar! " + q.hint;
+                feedbackMsg.className = "mt-4 p-3 rounded-lg text-center font-bold bg-green-100 text-green-800";
+                score += 10;
+                updateScore();
+            } else {
+                btnElement.classList.add('bg-red-500', 'text-white', 'border-red-600');
+                btnElement.classList.remove('bg-gray-100', 'text-gray-700');
+                // Highlight correct
+                buttons[q.ans].classList.add('bg-green-100', 'border-green-400');
+                feedbackMsg.innerText = "Kurang Tepat. Jawaban: " + q.options[q.ans];
+                feedbackMsg.className = "mt-4 p-3 rounded-lg text-center font-bold bg-red-100 text-red-800";
+            }
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if (currentQIndex < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score-display').innerText = `Skor: ${score}`;
+        }
+
+        function showResult() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+        }
+
+        // --- CHART JS INIT ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize first angel
+            showAngel(0);
+
+            // Chart Initialization
+            const ctx = document.getElementById('hikmahChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Kejujuran', 'Kedisiplinan', 'Optimisme', 'Ketenangan Hati'],
+                    datasets: [{
+                        label: 'Dampak Positif',
+                        data: [35, 30, 20, 15],
+                        backgroundColor: [
+                            '#10B981', // Emerald
+                            '#3B82F6', // Blue
+                            '#F59E0B', // Amber
+                            '#6366F1'  // Indigo
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Poppins', size: 12 },
+                                padding: 20
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Proporsi Manfaat Iman kepada Malaikat',
+                            font: { family: 'Poppins', size: 16, weight: 'bold' },
+                            color: '#1E3A8A'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
